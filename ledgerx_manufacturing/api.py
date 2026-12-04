@@ -261,6 +261,7 @@ def post_issue(work_order):
 	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
 
 	wo = _wo(work_order, "write")
+	frappe.db.get_value("Work Order", wo.name, "name", for_update=True)  # serialise: a double click waits, then finds nothing left to issue
 	scanned = _scanned(wo.name)
 	if not scanned:
 		frappe.throw(_("Nothing was scanned."))
@@ -286,6 +287,7 @@ def receive_product(work_order, qty):
 	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
 
 	wo = _wo(work_order, "write")
+	frappe.db.get_value("Work Order", wo.name, "name", for_update=True)  # serialise concurrent receipts
 	qty = flt(qty)
 	if qty <= 0:
 		frappe.throw(_("Enter the quantity."))
